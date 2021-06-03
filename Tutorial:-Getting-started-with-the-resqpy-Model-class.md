@@ -1,0 +1,123 @@
+
+This tutorial covers opening an existing RESQML dataset and identifying the high level objects contained within it.
+
+= Prerequisites =
+
+You will need to have resqpy installed in your python environment, along with its dependencies,&nbsp;before proceeding
+
+You will also need an example RESQML dataset (some will soon be made available within the resqpy repository). The RESQML dataset will consist of two files, one with extension ''.epc'' and the other ''.h5''. This pair of files should have the same name prior to the extension and be located in the same directory (folder). You can use any dataset for this exercise – the detailed output from each step will vary depending on the data.
+
+Note: Example file names shown here and in other resqpy tutorials are for a unix environment. If you are working in a Windows environment, the file paths would be in the corresponding format.
+
+= Importing the '''model''' module =
+
+In this tutorial, we will be using the <code>Model</code> class which is contained in the model.py module. This can be imported with:
+
+<code>import resqpy.model as rq</code>
+
+The rest of this tutorial assumes the import statement shown above. However, you can vary it according to your preferred style. Other examples are:
+
+<code>import resqpy.model</code>
+
+<code>from resqpy.model import Model</code>
+
+= Opening an existing RESQML dataset =
+
+The dataset is accessed via the epc file. It is opened with:
+
+<code>model = rq.Model('/path/to/my_file.epc')</code>
+
+Tip: the <code><kbd>Model</kbd></code> initialiser method has some optional arguments which are needed when creating a new dataset or copying an existing dataset before opening the duplicate.
+
+A Model object is almost always the starting point for code using resqpy. The other resqpy object classes require a Model object which is treated as a 'parent'.
+
+The <code>Model</code> class includes many methods. In this tutorial we will focus on some of the more essential ones when reading a model.
+
+= Keys to the RESQML high level objects =
+
+A RESQML dataset is a collection of high level objects, also called ''parts''. There are four primary data items that code is likely to work with when handling these parts:
+
+*A ''uuid'' (universally unique identifier), which is an object of class <code>uuid.UUID</code>. The uuid module is a standard python module. A uuid is sometimes referred to as a ''guid'' (globally unique identifier). The resqpy code base sticks with the term uuid as preferred by Energistics and the underlying ISO standard which these identifiers adhere to. As the uuids are often presented as a hexadecimal string, the resqpy code generally allows uuids to be passed around either as UUID objects or as strings. 
+*A ''part name'', which is a string representing an internal 'file name' within the epc package. A part name usually consists of a high level object class followed by a ''uuid'' in hexadecimal form and a <code>.xml</code> extension. Where a resqpy argument is named <code>part</code> or <code>part_name</code>, it refers to such a part name. 
+*An xml ''root node''. The metadata for each part is held within the epc in xml format. The lowest level of resqpy code reads this xml into an internal tree structure using the lxml standard python module, which is compatible with elementTree. Where a resqpy argument name contains <code>root</code> or <code>root_node</code>, it is referring to the root node in the internal tree representation of the xml for the part. Such a root is an object of type lxml._Element and does not have a meaningful human readable form. 
+*A ''citation title'', which is a human readable string held within the citation block of the xml for the part. This is what a human would consider to be the name of the high level object. However, there is no requirement for the citation titles to be unique within a RESQML dataset, so they should generally not be used as a primary key. Where a resqpy argument is named <code>citation_title</code>, or simply <code>title</code>, it is referring to this item of data. 
+
+Within a Model object, there is a one-to-one correspondence between a part name and a uuid, and between a part name and a root node. There are methods for moving from one of these to another and also for finding the (possibly non-unique) citation title.
+
+The Model class contains four&nbsp;similar methods each of which returns a list of items, corresponding to the four&nbsp;points above. The methods have the names:
+
+*<code>model.uuids()</code> 
+*<code>model.parts()</code> 
+*<code>model.roots()</code> 
+*<code>model.titles()</code> 
+
+If applied to a Model object without any arguments, a full list is returned, ie. with one item per high level object.
+
+= Selectively listing high level objects =
+
+The four methods mentioned above have similar lists of optional arguments, some of which allow for filtering of the list:
+
+*<code>obj_type</code> (string): only objects of this RESQML high level object class are included in the returned list. The leading 'obj_' may be omitted from the class name. Examples: 
+**<code>model.parts(obj_type = 'obj_LocalDepth3dCrs')</code> 
+**<code>model.titles(obj_type = 'DeviationSurveyRepresentation')</code>   
+*<code>uuid</code> (UUID object or string): the list will contain the one high level object which matches this uuid, eg.: 
+**<code>model.roots(uuid = '27e11404-231b-11ea-8971-80e650222718')</code>   
+*<code>related_uuid</code>&nbsp;(UUID object or string): the list will only contain those high level objects which have a relationship with the object identified by this uuid, eg.: 
+**<code>model.parts(related_uuid = '27e11404-231b-11ea-8971-80e650222718')</code>   
+*<code>extra&nbsp;</code>(dictionary of key:value pairs): if a non-empty dictionary is provided, only those high level objects with extra metadata including all the key:value pairs in this dictionary will be in the returned list, eg.: 
+**<code>model.roots(obj_type = 'WellboreTrajectoryRepresentation', extra = {'development_phase': 2, 'planned_use': 'injection'})</code>   
+*<code>title</code> (string): the list will only contain high level objects whose citation title matches this string, eg.: 
+**<code>model.uuids(title = 'WELL_A')</code>   
+
+By default, the <code>title</code> argument results in a case insensitive string comparison with the objects' citation titles. However, other optional arguments may be used to modify this behaviour:
+
+*<code>title_case_sensitive</code> (boolean, default <code>False</code>): if set <code>True</code>, the comparison will be case sensitive 
+*<code>title_mode</code> (string, default 'is'): one of 'is', 'starts', 'ends', 'contains', 'is not', 'does not start', 'does not end', 'does not contain' 
+
+If multiple filtering arguments are supplied, then only those high level objects meeting ''all'' the criteria will be included ('and' logic).
+
+Rather than starting from the full list of high level objects present in the model, it is also possible to pass in a starting list to apply other filters to:
+
+*<code>parts_list</code> (list of strings): if present, a list of 'input' part names to which any other filtering arguments are applied, eg: 
+**roots(parts_list = ['obj_IjkGridRepresentation_27e10fc2-231b-11ea-8971-80e650222718.xml',&nbsp;'obj_IjkGridRepresentation_319154f4-5f3e-11eb-9d8d-80e650222718.xml'], title = 'ROOT')   
+
+The return list will not be in any particular order unless a further argument is supplied:
+
+*<code>sort_by</code> (string): if not None then one of 'newest', 'oldest', 'title', 'uuid', 'type' 
+
+= Finding a single high level object =
+
+Each of the above four methods has a corresponding method which can be used if it is expected that at most one high level object will meet the criteria:
+
+*<code>model.uuid()</code> 
+*<code>model.part()</code> 
+*<code>model.root()</code> 
+*<code>model.title()</code> 
+
+For example:
+
+*<code>model.title(uuid = '27e11404-231b-11ea-8971-80e650222718')</code> 
+
+The filtering arguments for these singleton methods are the same as for the list methods. If no objects match the criteria then None is returned. There is a further argument which controls the behaviour when more than one object matches the criteria:
+
+*multiple_handling (string, default 'exception'): one of 'exception', 'none', 'first', 'oldest', 'newest' 
+
+= Other methods in the Model class =
+
+Although the Model class contains many other methods, the eight listed above are the crucial ones when reading a RESQML dataset. Most of the other methods are involved with writing or modifying datasets, which are more complicated operations and will be covered by other tutorials.
+
+There are three other methods worth mentioning in passing here, which are involved with accessing the hdf5 file:
+
+*<code>model.h5_file_name()</code> 
+*<code>model.h5_uuid()</code> 
+*<code>model.h5_release()</code> 
+
+The first of these, <code>h5_file_name()</code>,&nbsp;returns the full path of the hdf5 file for the model. By default, any hdf5 filename(s) stored within the xml in the epc file are ignored and a path for a single hdf5 file&nbsp;is returned, based on the epc filename supplied when initialising the model. This protocol makes it much easier to move RESQML datasets around and rename them but it assumes a simple one-to-one pairing of epc and h5 files. Optional arguments allow for other ways of working.
+
+The <code>h5_uuid()</code> method&nbsp;returns the uuid for the hdf5 'external part'. Although not a normal RESQML high level object, the hdf5 file(s) associated with the epc are treated as special parts and each gets its own&nbsp;uuid. Calling code does not usually need to be concerned with this if the simple file naming protocol is being used.
+
+The last of the three methods, <code>h5_release()</code>, ensures that the hdf5 file is closed, assuming that it has been accessed by other resqpy operations. This is more important when writing a dataset, to ensure the hdf5 file is released ready for other code to access.
+
+= Summary =
+
+In this tutorial, we have seen how to open an existing RESQML dataset and discover what high level objects it contains.
