@@ -1,7 +1,7 @@
 
 This tutorial covers opening an existing RESQML dataset and identifying the high level objects contained within it.
 
-= Prerequisites =
+== Prerequisites ==
 
 You will need to have resqpy installed in your python environment, along with its dependencies,&nbsp;before proceeding
 
@@ -9,7 +9,7 @@ You will also need an example RESQML dataset (some will soon be made available w
 
 Note: Example file names shown here and in other resqpy tutorials are for a unix environment. If you are working in a Windows environment, the file paths would be in the corresponding format.
 
-= Importing the '''model''' module =
+== Importing the '''model''' module ==
 
 In this tutorial, we will be using the <code>Model</code> class which is contained in the model.py module. This can be imported with:
 
@@ -21,7 +21,7 @@ The rest of this tutorial assumes the import statement shown above. However, you
 
 <code>from resqpy.model import Model</code>
 
-= Opening an existing RESQML dataset =
+== Opening an existing RESQML dataset ==
 
 The dataset is accessed via the epc file. It is opened with:
 
@@ -33,7 +33,7 @@ A Model object is almost always the starting point for code using resqpy. The ot
 
 The <code>Model</code> class includes many methods. In this tutorial we will focus on some of the more essential ones when reading a model.
 
-= Keys to the RESQML high level objects =
+== Keys to the RESQML high level objects ==
 
 A RESQML dataset is a collection of high level objects, also called ''parts''. There are four primary data items that code is likely to work with when handling these parts:
 
@@ -53,7 +53,7 @@ The Model class contains four&nbsp;similar methods each of which returns a list 
 
 If applied to a Model object without any arguments, a full list is returned, ie. with one item per high level object.
 
-= Selectively listing high level objects =
+== Selectively listing high level objects ==
 
 The four methods mentioned above have similar lists of optional arguments, some of which allow for filtering of the list:
 
@@ -85,7 +85,7 @@ The return list will not be in any particular order unless a further argument is
 
 *<code>sort_by</code> (string): if not None then one of 'newest', 'oldest', 'title', 'uuid', 'type' 
 
-= Finding a single high level object =
+== Finding a single high level object ==
 
 Each of the above four methods has a corresponding method which can be used if it is expected that at most one high level object will meet the criteria:
 
@@ -102,7 +102,7 @@ The filtering arguments for these singleton methods are the same as for the list
 
 *multiple_handling (string, default 'exception'): one of 'exception', 'none', 'first', 'oldest', 'newest' 
 
-= Other methods in the Model class =
+== Other methods in the Model class ==
 
 Although the Model class contains many other methods, the eight listed above are the crucial ones when reading a RESQML dataset. Most of the other methods are involved with writing or modifying datasets, which are more complicated operations and will be covered by other tutorials.
 
@@ -118,6 +118,6 @@ The <code>h5_uuid()</code> method&nbsp;returns the uuid for the hdf5 'external p
 
 The last of the three methods, <code>h5_release()</code>, ensures that the hdf5 file is closed, assuming that it has been accessed by other resqpy operations. This is more important when writing a dataset, to ensure the hdf5 file is released ready for other code to access.
 
-= Summary =
+== Summary ==
 
 In this tutorial, we have seen how to open an existing RESQML dataset and discover what high level objects it contains.
