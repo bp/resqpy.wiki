@@ -27,7 +27,7 @@ The dataset is accessed via the epc file. It is opened with:
 
 <code>model = rq.Model('/path/to/my_file.epc')</code>
 
-Tip: the <code><kbd>Model</kbd></code> initialiser method has some optional arguments which are needed when creating a new dataset or copying an existing dataset before opening the duplicate.
+Tip: the <code>Model</code> initialiser method has some optional arguments which are needed when creating a new dataset or copying an existing dataset before opening the duplicate.
 
 A Model object is almost always the starting point for code using resqpy. The other resqpy object classes require a Model object which is treated as a 'parent'.
 
