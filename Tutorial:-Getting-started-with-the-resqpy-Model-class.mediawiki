@@ -42,8 +42,7 @@ A RESQML dataset is a collection of high level objects, also called ''parts''. T
 *An xml ''root node''. The metadata for each part is held within the epc in xml format. The lowest level of resqpy code reads this xml into an internal tree structure using the lxml standard python module, which is compatible with elementTree. Where a resqpy argument name contains <code>root</code> or <code>root_node</code>, it is referring to the root node in the internal tree representation of the xml for the part. Such a root is an object of type lxml._Element and does not have a meaningful human readable form. 
 *A ''citation title'', which is a human readable string held within the citation block of the xml for the part. This is what a human would consider to be the name of the high level object. However, there is no requirement for the citation titles to be unique within a RESQML dataset, so they should generally not be used as a primary key. Where a resqpy argument is named <code>citation_title</code>, or simply <code>title</code>, it is referring to this item of data. 
 
-Note that resqpy variously uses uuid, part name or root node as a unique key for a high level object. The intention is to refactor the code to 
-use uuid as the key in the interface.
+Note that resqpy variously uses uuid, part name or root node as a unique key for a high level object. The intention is to refactor the code to use uuid as the key in the interface.
 
 Within a Model object, there is a one-to-one correspondence between a part name and a uuid, and between a part name and a root node. There are methods for moving from one of these to another and also for finding the (possibly non-unique) citation title.
 
@@ -120,6 +119,10 @@ The first of these, <code>h5_file_name()</code>,&nbsp;returns the full path of t
 The <code>h5_uuid()</code> method&nbsp;returns the uuid for the hdf5 'external part'. Although not a normal RESQML high level object, the hdf5 file(s) associated with the epc are treated as special parts and each gets its own&nbsp;uuid. Calling code does not usually need to be concerned with this if the simple file naming protocol is being used.
 
 The last of the three methods, <code>h5_release()</code>, ensures that the hdf5 file is closed, assuming that it has been accessed by other resqpy operations. This is more important when writing a dataset, to ensure the hdf5 file is released ready for other code to access.
+
+The model.py module also contains a tiny convenience function for creating a new, empty RESQML dataset (overwriting any existing files with the same name):
+
+*<code>model = rq.new_model('/new/file.epc')</code>
 
 == Summary ==
 
