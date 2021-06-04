@@ -42,6 +42,9 @@ A RESQML dataset is a collection of high level objects, also called ''parts''. T
 *An xml ''root node''. The metadata for each part is held within the epc in xml format. The lowest level of resqpy code reads this xml into an internal tree structure using the lxml standard python module, which is compatible with elementTree. Where a resqpy argument name contains <code>root</code> or <code>root_node</code>, it is referring to the root node in the internal tree representation of the xml for the part. Such a root is an object of type lxml._Element and does not have a meaningful human readable form. 
 *A ''citation title'', which is a human readable string held within the citation block of the xml for the part. This is what a human would consider to be the name of the high level object. However, there is no requirement for the citation titles to be unique within a RESQML dataset, so they should generally not be used as a primary key. Where a resqpy argument is named <code>citation_title</code>, or simply <code>title</code>, it is referring to this item of data. 
 
+Note that resqpy variously uses uuid, part name or root node as a unique key for a high level object. The intention is to refactor the code to 
+use uuid as the key in the interface.
+
 Within a Model object, there is a one-to-one correspondence between a part name and a uuid, and between a part name and a root node. There are methods for moving from one of these to another and also for finding the (possibly non-unique) citation title.
 
 The Model class contains four&nbsp;similar methods each of which returns a list of items, corresponding to the four&nbsp;points above. The methods have the names:
